@@ -1,0 +1,41 @@
+# KAS image overlay — Multimedia image (GStreamer + camera pipeline)
+# Combine with a machine YAML:
+#   kas-container build kas/machines/imx93-frdm-scarthgap.yaml:kas/images/multimedia.yaml
+#
+# Adds:
+#   - GStreamer 1.0 (base, good, bad, ugly plugins)
+#   - V4L2 utilities (MIPI-CSI camera testing)
+#   - IW612 WiFi/BT packages
+#   - Audio (ALSA)
+
+header:
+  version: 14
+
+target: imx-image-multimedia
+
+local_conf_header:
+  multimedia_image: |
+    EXTRA_IMAGE_FEATURES = "debug-tweaks ssh-server-dropbear"
+    IMAGE_INSTALL:append = " \
+        gstreamer1.0 \
+        gstreamer1.0-plugins-base \
+        gstreamer1.0-plugins-good \
+        gstreamer1.0-plugins-bad \
+        gstreamer1.0-plugins-ugly \
+        gstreamer1.0-libav \
+        v4l-utils \
+        v4l2-ctl \
+        media-ctl \
+        alsa-utils \
+        alsa-lib \
+        iw \
+        wpa-supplicant \
+        bluez5 \
+        bluez5-testtools \
+        i2c-tools \
+        evtest \
+        ethtool \
+        iproute2 \
+    "
+    # Enable camera pipeline via imx-media
+    MACHINE_FEATURES:append = " wifi bluetooth"

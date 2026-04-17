@@ -1,0 +1,22 @@
+# KAS image overlay — Minimal console image
+# Combine with a machine YAML:
+#   kas-container build kas/machines/imx93-frdm-scarthgap.yaml:kas/images/minimal.yaml
+
+header:
+  version: 14
+
+target: imx-image-core
+
+local_conf_header:
+  minimal_image: |
+    # Console image: SSH + basic utils only
+    # Override any default extra features set in base.yaml
+    EXTRA_IMAGE_FEATURES = "debug-tweaks ssh-server-dropbear"
+    IMAGE_INSTALL:append = " \
+        i2c-tools \
+        util-linux \
+        ethtool \
+        iproute2 \
+        can-utils \
+        devmem2 \
+    "

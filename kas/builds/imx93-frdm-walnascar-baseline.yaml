@@ -1,0 +1,129 @@
+# KAS baseline build configuration — official NXP FRDM-i.MX93 baseline
+#
+# Goal:
+#   Reproduce a close-to-vendor baseline first, before adding custom layers,
+#   custom machine overrides, and extra packagegroups.
+
+header:
+  version: 14
+
+machine: imx93-11x11-lpddr4x-frdm
+
+target: imx-image-core
+
+repos:
+  poky:
+    url: https://git.yoctoproject.org/poky
+    path: sources/poky
+    branch: walnascar
+    commit: d0b46a6624ec9c61c47270745dd0b2d5abbe6ac1
+    layers:
+      meta:
+      meta-poky:
+      meta-yocto-bsp:
+
+  meta-openembedded:
+    url: https://github.com/openembedded/meta-openembedded
+    path: sources/meta-openembedded
+    branch: walnascar
+    commit: 07330a98cf93806b7a4e0170a541b94962ff3960
+    layers:
+      meta-oe:
+      meta-python:
+      meta-perl:
+      meta-multimedia:
+      meta-networking:
+      meta-filesystems:
+
+  meta-freescale:
+    url: https://github.com/Freescale/meta-freescale
+    path: sources/meta-freescale
+    branch: walnascar
+    commit: 3d2781ad200846183ee3f3391f49512d0ef1b529
+    layers:
+      .:
+
+  meta-freescale-3rdparty:
+    url: https://github.com/Freescale/meta-freescale-3rdparty
+    path: sources/meta-freescale-3rdparty
+    branch: walnascar
+    commit: 5ba0c7cfdba9bc7c4495f0cdf1c195f45b7164a6
+    layers:
+      .:
+
+  meta-freescale-distro:
+    url: https://github.com/Freescale/meta-freescale-distro
+    path: sources/meta-freescale-distro
+    branch: walnascar
+    commit: b9c3536b68271c420fe5de36fc284781ceaa32ab
+    layers:
+      .:
+
+  meta-arm:
+    url: https://git.yoctoproject.org/meta-arm
+    path: sources/meta-arm
+    branch: walnascar
+    commit: 21894cc2ea3197e6bfc1a56d889f757a09dc8b31
+    layers:
+      meta-arm:
+      meta-arm-toolchain:
+
+  meta-clang:
+    url: https://github.com/kraj/meta-clang
+    path: sources/meta-clang
+    branch: walnascar
+    commit: 003cba92e982bdd565a6889f28799f8bba14957e
+    layers:
+      .:
+
+  meta-qt6:
+    url: https://code.qt.io/yocto/meta-qt6.git
+    path: sources/meta-qt6
+    commit: 00c3bd954341a2a755fdee6b978af952f51793e7
+    layers:
+      .:
+
+  meta-security:
+    url: https://git.yoctoproject.org/meta-security
+    path: sources/meta-security
+    branch: walnascar
+    commit: 1f7eeb8e84811fa79b98f236ade42dc52d44cfc6
+    layers:
+      .:
+      meta-parsec:
+      meta-tpm:
+
+  meta-imx:
+    url: https://github.com/nxp-imx/meta-imx
+    path: sources/meta-imx
+    tag: rel_imx_6.12.49_2.2.0
+    commit: 1cfbbb8f9ce1d6071775ea6083b79d98597c8206
+    layers:
+      meta-imx-bsp:
+      meta-imx-sdk:
+
+  meta-custom-bsp:
+    path: layers/meta-custom-bsp
+    layers:
+      .:
+
+local_conf_header:
+  shared_paths: |
+    DL_DIR = "${TOPDIR}/../downloads"
+    SSTATE_DIR = "${TOPDIR}/../sstate-cache"
+    ACCEPT_FSL_EULA = "1"
+
+  build_performance: |
+    BB_NUMBER_THREADS ?= "4"
+    PARALLEL_MAKE ?= "-j4"
+    BB_FETCH_PREMIRRORONLY = "0"
+
+  developer_convenience: |
+    PACKAGE_CLASSES ?= "package_ipk"
+    EXTRA_IMAGE_FEATURES ?= "allow-empty-password allow-root-login ssh-server-dropbear"
+
+  vendor_baseline: |
+    DISTRO = "fsl-imx-wayland"
+    DOCKER = ""
+    DOCKER:mx9-nxp-bsp = ""
+    IMAGE_INSTALL:remove = "docker"

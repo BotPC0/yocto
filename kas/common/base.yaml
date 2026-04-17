@@ -1,0 +1,57 @@
+# KAS common base configuration
+# Included by all machine-specific KAS YAML files.
+# Sets shared paths, thread counts, and common local.conf entries.
+#
+# Usage: kas build kas/machines/imx93-frdm-scarthgap.yaml
+#        (this file is referenced via 'includes:' from each machine YAML)
+
+header:
+  version: 14
+
+# ---------------------------------------------------------------------------
+# local.conf entries shared by every build on this machine
+# ---------------------------------------------------------------------------
+local_conf_header:
+  shared_paths: |
+    # ── Shared download cache ───────────────────────────────────────────────
+    # Every board and Yocto version re-uses the same source tarballs.
+    DL_DIR = "${TOPDIR}/../downloads"
+
+    # ── Shared sstate cache ─────────────────────────────────────────────────
+    # Compiled artifacts are identified by recipe+tune+task hash.
+    # Works across boards that share the same architecture (e.g. all Cortex-A55 boards).
+    SSTATE_DIR = "${TOPDIR}/../sstate-cache"
+
+    # ── NXP EULA acceptance ─────────────────────────────────────────────────
+    # Required for NXP proprietary firmware (GPU firmware, VPU, DDR blobs, etc.)
+    ACCEPT_FSL_EULA = "1"
+
+  build_performance: |
+    # ── Build parallelism ───────────────────────────────────────────────────
+    # BB_NUMBER_THREADS: how many BitBake tasks run in parallel
+    # PARALLEL_MAKE: -j flag for make inside each task
+    # Adjust to (host CPU cores) and available RAM (4 GB per parallel compile job).
+    # Keep this conservative on the current 16 GB host; 8/8 caused OOM kills
+    # during large native builds in the validated baseline flow.
+    BB_NUMBER_THREADS ?= "4"
+    PARALLEL_MAKE ?= "-j4"
+
+    # Show progress during fetching
+    BB_FETCH_PREMIRRORONLY = "0"
+
+  developer_convenience: |
+    # ── Development / debugging helpers ─────────────────────────────────────
+    # Remove work directories after build (saves disk but slows rebuilds)
+    # INHERIT += "rm_work"      ← uncomment on CI to save disk
+
+    # Keep all generated packages in build/tmp/deploy/ipk|rpm|deb
+    PACKAGE_CLASSES ?= "package_ipk"
+
+    # Enable source mirroring (useful for offline/air-gapped builds)
+    # SOURCE_MIRROR_URL ?= "file://${TOPDIR}/../source-mirror"
+
+    # Verbose build: uncomment to see full compile commands
+    # BBMASK += ""
+
+    # Image features default for development (remove for production!)
+    EXTRA_IMAGE_FEATURES ?= "allow-empty-password allow-root-login ssh-server-dropbear"

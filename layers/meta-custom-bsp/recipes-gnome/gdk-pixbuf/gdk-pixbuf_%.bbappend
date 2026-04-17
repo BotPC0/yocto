@@ -1,0 +1,1 @@
+EXTRA_OEMESON:append:class-native = " -Dtests=false -Dinstalled_tests=false"

@@ -1,0 +1,169 @@
+# KAS NXP layer references — Walnascar (Yocto 5.2)
+# Included by machine configs that need the full NXP i.MX BSP stack.
+#
+# ── HOW THIS FILE WAS GENERATED ───────────────────────────────────────────
+# NXP does NOT publish a plain-git layer setup.
+# Their official workflow is a Google `repo` manifest:
+#
+#   repo init -u https://github.com/nxp-imx/imx-manifest \
+#              -b imx-linux-walnascar \
+#              -m imx-6.12.49-2.2.0.xml
+#   repo sync
+#
+# This KAS file replicates that exact manifest.
+# Every commit SHA below was copied verbatim from:
+#   https://github.com/nxp-imx/imx-manifest/blob/imx-linux-walnascar/imx-6.12.49-2.2.0.xml
+#
+# NXP BSP release: LF_v6.12.49-2.2.0 (Walnascar, Q1 2026)
+# FRDM-i.MX93 is a first-class machine in this release: imx93-11x11-lpddr4x-frdm.conf
+# To upgrade: fetch the new .xml manifest and update all SHAs here.
+#
+# NXP release page:
+#   https://www.nxp.com/design/design-center/software/embedded-software/i-mx-yocto-project-software-development-kit:IMX-YOCTO-PROJECT-SDK
+
+header:
+  version: 14
+
+repos:
+  # ── Yocto Project core (Poky) ─────────────────────────────────────────────
+  # SHA from manifest: poky @ d0b46a66 (walnascar)
+  poky:
+    url: https://git.yoctoproject.org/poky
+    branch: walnascar
+    commit: d0b46a6624ec9c61c47270745dd0b2d5abbe6ac1
+    layers:
+      meta:
+      meta-poky:
+      meta-yocto-bsp:
+
+  # ── OpenEmbedded collection layers ───────────────────────────────────────
+  # SHA from manifest: meta-openembedded @ 07330a98 (walnascar)
+  meta-openembedded:
+    url: https://github.com/openembedded/meta-openembedded
+    branch: walnascar
+    commit: 07330a98cf93806b7a4e0170a541b94962ff3960
+    layers:
+      meta-oe:           # base extra recipes
+      meta-python:       # python3 packages
+      meta-perl:         # REQUIRED: meta-imx-sdk LAYERDEPENDS on perl-layer
+      meta-multimedia:   # GStreamer, codec deps, V4L2
+      meta-networking:   # wpa_supplicant, iw, dnsmasq
+      meta-filesystems:  # additional FS support (f2fs, etc.)
+
+  # ── Freescale/NXP community BSP layer ─────────────────────────────────────
+  # Contains: MACHINE configs for all i.MX boards
+  # SHA from manifest: meta-freescale @ 3d2781ad (walnascar)
+  meta-freescale:
+    url: https://github.com/Freescale/meta-freescale
+    branch: walnascar
+    commit: 3d2781ad200846183ee3f3391f49512d0ef1b529
+    layers:
+      .:
+
+  # ── Freescale 3rd-party board support ────────────────────────────────────
+  # Contains: additional partner/community board machine configs
+  # SHA from manifest: meta-freescale-3rdparty @ 5ba0c7cf (walnascar)
+  meta-freescale-3rdparty:
+    url: https://github.com/Freescale/meta-freescale-3rdparty
+    branch: walnascar
+    commit: 5ba0c7cfdba9bc7c4495f0cdf1c195f45b7164a6
+    layers:
+      .:
+
+  # ── Freescale distro layer ────────────────────────────────────────────────
+  # Provides: fsl-imx-wayland, fsl-imx-xwayland, fsl-imx-fb distros
+  # SHA from manifest: meta-freescale-distro @ b9c3536b (walnascar)
+  meta-freescale-distro:
+    url: https://github.com/Freescale/meta-freescale-distro
+    branch: walnascar
+    commit: b9c3536b68271c420fe5de36fc284781ceaa32ab
+    layers:
+      .:
+
+  # ── Arm layer (needed for NPU / Ethos-U65 on i.MX93) ────────────────────
+  # Provides: Arm NN, Arm Compute Library, Ethos-U driver (used by eIQ)
+  # SHA from manifest: meta-arm @ 21894cc2 (walnascar)
+  meta-arm:
+    url: https://git.yoctoproject.org/meta-arm
+    branch: walnascar
+    commit: 21894cc2ea3197e6bfc1a56d889f757a09dc8b31
+    layers:
+      meta-arm:
+      meta-arm-toolchain:
+
+  # ── Clang/LLVM layer ─────────────────────────────────────────────────────
+  # Required transitively by meta-security/meta-parsec.
+  # SHA from manifest: meta-clang @ 003cba92 (walnascar)
+  meta-clang:
+    url: https://github.com/kraj/meta-clang
+    branch: walnascar
+    commit: 003cba92e982bdd565a6889f28799f8bba14957e
+    layers:
+      .:
+
+  # ── Qt 6 layer ────────────────────────────────────────────────────────────
+  # Required by meta-imx-sdk/dynamic-layers/qt6-layer recipes such as
+  # imx-image-full.bb, which inherit Qt6 SDK classes.
+  # SHA from manifest: meta-qt6 @ 00c3bd95 (6.8.3)
+  meta-qt6:
+    url: https://code.qt.io/yocto/meta-qt6.git
+    commit: 00c3bd954341a2a755fdee6b978af952f51793e7
+    layers:
+      .:
+
+  # ── Security layers ──────────────────────────────────────────────────────
+  # Required by NXP image/packagegroups that pull in TPM2 security content.
+  # SHA from manifest: meta-security @ 1f7eeb8e (walnascar)
+  meta-security:
+    url: https://git.yoctoproject.org/meta-security
+    branch: walnascar
+    commit: 1f7eeb8e84811fa79b98f236ade42dc52d44cfc6
+    layers:
+      .:
+      meta-parsec:
+      meta-tpm:
+
+  # ── NXP official BSP layer ────────────────────────────────────────────────
+  # meta-imx is a REPOSITORY containing multiple BitBake layer subdirectories.
+  # You MUST list the sublayer directories, not "meta-imx" itself.
+  #
+  # Sub-layers inside the meta-imx repo:
+  #   meta-imx-bsp  — linux-imx 6.6.x, u-boot-imx, firmware-imx blobs,
+  #                   Weston (NXP fork), imx-gst1.0-plugin (VPU/ISP GStreamer)
+  #   meta-imx-sdk  — fsl-imx-wayland distro, packagegroup-imx-eiq, SDK recipes
+  #   meta-imx-ml   — TensorFlow Lite, Arm NN, PyArmNN, eIQ examples, ethosu driver
+  #   meta-imx-cockpit — KVM cockpit UI        (not needed for FRDM)
+  #   meta-imx-v2x     — V2X protocols          (not needed for FRDM)
+  #
+  # ⚠️  Branch naming convention (NXP):
+  #       walnascar-<kernel>-<bsp_release>   e.g. walnascar-6.12.49-2.2.0
+  #
+  # Pinned to release TAG: rel_imx_6.12.49_2.2.0
+  # From manifest: meta-imx @ refs/tags/rel_imx_6.12.49_2.2.0
+  #                upstream branch: walnascar-6.12.49-2.2.0
+  # FRDM-i.MX93 machine: imx93-11x11-lpddr4x-frdm.conf (first-class support)
+  meta-imx:
+    url: https://github.com/nxp-imx/meta-imx
+    tag: rel_imx_6.12.49_2.2.0
+    commit: 1cfbbb8f9ce1d6071775ea6083b79d98597c8206
+    layers:
+      meta-imx-bsp:
+      meta-imx-sdk:
+      # meta-imx-ml temporarily disabled: upstream neutron include is broken
+      # in this release for our current layer set. Re-enable after fixing the
+      # meta-imx-ml neutron dependency chain.
+
+  # ── Chromium browser layer ─────────────────────────────────────────────────
+  # Optional. Kept disabled because the current image recipe does not install
+  # chromium and excluding this layer avoids unnecessary parse/build overhead.
+  # To enable later, add the repo back and re-enable the chromium packagegroup
+  # entry in meta-custom-apps.
+
+  # ── GUI Guider layer ──────────────────────────────────────────────────────
+  # NXP GUI Guider generates LVGL-based UIs and ships a meta layer.
+  # Set the path to your local GUI Guider Yocto layer directory.
+  # meta-gui-guider:
+  #   path: /path/to/meta-gui-guider
+  #   layers:
+  #     meta-gui-guider:
+  # Uncomment the block above to add GUI Guider support.

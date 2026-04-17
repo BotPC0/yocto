@@ -1,0 +1,53 @@
+# KAS image overlay — Full Wayland/Weston graphical image
+# Combine with a machine YAML:
+#   kas-container build kas/machines/imx93-frdm-scarthgap.yaml:kas/images/wayland.yaml
+#
+# Adds:
+#   - Weston compositor (Wayland display server)
+#   - GStreamer full stack
+#   - GTK3/GTK4 (Wayland backend)
+#   - IW612 WiFi/BT
+#   - Camera + display stack
+#   - NXP eIQ (ML inference)
+
+header:
+  version: 14
+
+target: imx-image-full
+
+local_conf_header:
+  wayland_image: |
+    DISTRO_FEATURES:append = " wayland opengl"
+    EXTRA_IMAGE_FEATURES = "debug-tweaks ssh-server-dropbear"
+    IMAGE_INSTALL:append = " \
+        weston \
+        weston-ini \
+        wayland \
+        wayland-protocols \
+        libdrm \
+        libinput \
+        gstreamer1.0 \
+        gstreamer1.0-plugins-base \
+        gstreamer1.0-plugins-good \
+        gstreamer1.0-plugins-bad \
+        gstreamer1.0-plugins-ugly \
+        gstreamer1.0-libav \
+        v4l-utils \
+        iw \
+        wpa-supplicant \
+        bluez5 \
+        alsa-utils \
+        i2c-tools \
+        packagegroup-imx-eiq \
+        tensorflow-lite \
+        python3-pillow \
+        python3-numpy \
+        evtest \
+        ethtool \
+        iproute2 \
+        can-utils \
+    "
+    MACHINE_FEATURES:append = " wifi bluetooth"
+
+    # Weston: use DRM/KMS backend with MIPI-DSI output
+    # Weston config is deployed via meta-custom-bsp

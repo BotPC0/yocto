@@ -1,0 +1,79 @@
+# KAS machine configuration — FRDM-i.MX93, Walnascar (Yocto 5.2)
+#
+# Target BSP:  LF_v6.12.49-2.2.0
+# Machine:     imx93-11x11-lpddr4x-frdm   (first-class NXP machine)
+# Kernel:      linux-imx 6.12.49 (lf-6.12.y)
+# U-Boot:      u-boot-imx 2025.x
+# Distro:      fsl-imx-wayland
+#
+# ── Build commands ────────────────────────────────────────────────────────
+#
+#   Full feature image (Wayland + Qt6 + eIQ + all drivers):
+#     kas-container build kas/machines/imx93-frdm-walnascar.yaml:kas/common/base.yaml:kas/common/nxp-layers.yaml:kas/images/full.yaml
+#
+#   Minimal image (console only, for bringup / testing):
+#     kas-container build kas/machines/imx93-frdm-walnascar.yaml:kas/common/base.yaml:kas/common/nxp-layers.yaml:kas/images/minimal.yaml
+#
+#   Inside docker (if not using kas-container):
+#     cd docker && docker build -f Dockerfile.walnascar -t yocto-walnascar .
+#     docker run --rm -v $(pwd):/workspace \
+#                     yocto-walnascar \
+#                     kas build kas/machines/imx93-frdm-walnascar.yaml:kas/images/full.yaml
+#
+# ─────────────────────────────────────────────────────────────────────────
+
+header:
+  version: 14
+
+# ── Machine selection ─────────────────────────────────────────────────────
+# imx93-11x11-lpddr4x-frdm is the official NXP machine config for the
+# FRDM-i.MX93 board, present in meta-imx-bsp since rel_imx_6.12.49_2.2.0.
+# For the next custom-image step, keep the proven NXP machine and only add the
+# custom image/layers on top. Re-enable `imx93frdm-custom` later once the
+# custom image path is validated end-to-end on hardware.
+machine: imx93-11x11-lpddr4x-frdm
+
+# ── Custom layers ─────────────────────────────────────────────────────────
+# These layers are local to this repo (not fetched remotely by KAS).
+repos:
+  meta-custom-bsp:
+    path: layers/meta-custom-bsp
+    layers:
+      .:
+
+  meta-custom-apps:
+    path: layers/meta-custom-apps
+    layers:
+      .:
+
+# ── local.conf overrides for this machine ─────────────────────────────────
+local_conf_header:
+  machine_settings: |
+    # ── Kernel version pin ────────────────────────────────────────────────
+    # linux-imx in meta-imx-bsp ships 6.12.49; pin to keep deterministic.
+    PREFERRED_VERSION_linux-imx = "6.12%"
+
+    # ── U-Boot version pin ────────────────────────────────────────────────
+    # u-boot-imx 2025.x is the correct version for LF_v6.12.49-2.2.0.
+    PREFERRED_VERSION_u-boot-imx = "2025%"
+
+    # ── Distro ────────────────────────────────────────────────────────────
+    # fsl-imx-wayland: NXP Wayland distro (Weston, DRM/KMS, OpenGL ES, Vulkan)
+    # Defined in meta-freescale-distro + meta-imx-sdk.
+    DISTRO = "fsl-imx-wayland"
+
+    # ── NXP proprietary components ────────────────────────────────────────
+    # use-nxp-bsp: enable NXP OVERRIDES block in machine conf that appends
+    # additional DTB overlays and enables closed-source firmware packages.
+    DISTRO_FEATURES:append = " use-nxp-bsp"
+
+    # ── eMMC boot ─────────────────────────────────────────────────────────
+    # Build the imx-boot binary for SD/eMMC (standard FRDM boot path).
+    # UBOOT_CONFIG = "emmc" is already set in imx93frdm-custom.conf.
+    IMXBOOT_TARGETS = "flash_singleboot"
+
+    # ── Disable target-side Docker package ────────────────────────────────
+    # NXP's imx-image-* recipes enable DOCKER for mx9 BSPs, but this project
+    # does not include meta-virtualization, so keep the image lean and avoid
+    # an unbuildable runtime dependency.
+    DOCKER:mx9-nxp-bsp = ""

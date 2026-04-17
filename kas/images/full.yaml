@@ -1,0 +1,100 @@
+# KAS image overlay — Full board image (all working drivers + full stack)
+#
+# This is THE build command for the FRDM-i.MX93 with everything enabled.
+# Every peripheral that has a working driver is included.
+#
+# ── Single build command ──────────────────────────────────────────────────
+#
+#   kas-container build kas/machines/imx93-frdm-walnascar.yaml:kas/images/full.yaml
+#
+# ─────────────────────────────────────────────────────────────────────────
+#
+# What this image contains:
+#
+#   BASE          imx-image-full (Wayland + OpenGL ES + Qt6 + eIQ base)
+#   KERNEL        linux-imx 6.12.49 + cfg fragments: debug, wifi, camera, lvds-hdmi, emmc
+#   BOOTLOADER    u-boot-imx 2025.x (FRDM defconfig, eMMC env store)
+#   DISTRO        fsl-imx-wayland (NXP Wayland distro)
+#
+#   DISPLAY       LCDIFv3 → LDB → LVDS PHY → IT6263 → HDMI (1280x720)
+#   COMPOSITOR    Weston (DRM/KMS backend)
+#
+#   WIFI          IW612 (802.11ax WiFi 6E, SDIO, mwifiex driver)
+#   BLUETOOTH     IW612 BT5.4 (HCI UART, hci_uart / mrvl)
+#   CAMERA        MIPI-CSI2 2-lane, OV5640 (V4L2 / media-ctl)
+#   AUDIO         ALSA (SAI, HDMI audio via SND_SOC_HDMI_CODEC)
+#   CAN           FLEXCAN CAN/CAN-FD (CAN1 + CAN2, SocketCAN, can-utils)
+#   USB           ChipIdea OTG + FUSB302 Type-C + host class drivers + gadget
+#   ETHERNET      ENET QOS (1 Gbps, built into linux-imx defconfig)
+#   eMMC          32 GB eMMC5.1 (boot + env + rootfs, HS400)
+#   NPU           Arm Ethos-U65 (1 TOPS) via eIQ / TFLite / Arm NN
+#
+#   GSTREAMER     base + good + bad + ugly + libav + NXP imx-gst1.0-plugin (VPU)
+#   eIQ           packagegroup-imx-eiq (TFLite, Arm NN, PyArmNN, ethosu-driver)
+#   CONNECTIVITY  wpa_supplicant, bluez5, iw, ethtool, iproute2, curl, tcpdump
+#   APPS          zeroclaw (Rust), can-utils, usbutils, python3 stack
+#
+# ─────────────────────────────────────────────────────────────────────────
+#
+# Build time estimate (first build, cold cache):
+#   ~6-10 hours on a 8-core host with 32 GB RAM
+#   ~2-3 hours with a warm sstate-cache
+#
+# Output files:
+#   build/tmp/deploy/images/imx93-11x11-frdm/imx93-frdm-image-imx93-11x11-frdm.wic
+#   build/tmp/deploy/images/imx93-11x11-frdm/imx93-frdm-image-imx93-11x11-frdm.wic.bmap
+#   build/tmp/deploy/images/imx93-11x11-frdm/imx93-frdm-image-imx93-11x11-frdm.tar.gz
+#
+# Flash to eMMC with UUU:
+#   uuu -b emmc_all imx-boot-imx93-11x11-frdm.bin imx93-frdm-image.wic
+#
+# Flash to SD card (development):
+#   bmaptool copy --bmap *.wic.bmap *.wic /dev/sdX
+#   # or: dd if=*.wic of=/dev/sdX bs=4M status=progress conv=fsync
+
+header:
+  version: 14
+
+# ── Build target ───────────────────────────────────────────────────────────
+# imx93-frdm-image is our recipe in meta-custom-apps/recipes-core/images/
+# It requires imx-image-full as its base — set DISTRO = fsl-imx-wayland in
+# the machine yaml (already the case in imx93-frdm-walnascar.yaml).
+target: imx93-frdm-image
+
+local_conf_header:
+  full_image: |
+    # ── Distro features ─────────────────────────────────────────────────
+    # wayland: Weston compositor
+    # opengl:  OpenGL ES 3.x (Vivante GPU — not present on i.MX93, but
+    #          kept for recipe compatibility; Weston uses DRM/KMS only)
+    # pam:     Pluggable Authentication Modules (needed by weston-launch)
+    DISTRO_FEATURES:append = " wayland opengl pam"
+
+    # ── Image features ───────────────────────────────────────────────────
+    # tools-debug: gdb, strace, ltrace, perf, tcpdump, lsof
+    # Development-friendly settings; remove passwordless/root login for production.
+    EXTRA_IMAGE_FEATURES = "allow-empty-password allow-root-login ssh-server-dropbear tools-debug"
+
+    # ── Machine features ─────────────────────────────────────────────────
+    # These mirror what is set in imx93frdm-custom.conf.
+    # Explicit here so the full.yaml is self-documenting even when used
+    # with the stock machine (imx93-11x11-frdm instead of imx93frdm-custom).
+    MACHINE_FEATURES:append = " wifi bluetooth alsa usbhost usbgadget"
+
+    # ── NXP EULA (GPU firmware, DDR blobs, etc.) ─────────────────────────
+    # Already set in base.yaml but repeated here for clarity.
+    ACCEPT_FSL_EULA = "1"
+    LICENSE_FLAGS_ACCEPTED:append = " commercial"
+
+    # ── eIQ / TensorFlow Lite target ─────────────────────────────────────
+    # Arm Ethos-U65 NPU on i.MX93 — driver is in linux-imx defconfig.
+    # ethosu-driver-stack kernel module is loaded automatically via udev.
+    # TFLite delegate auto-detects the NPU via the Ethos-U backend.
+    PACKAGECONFIG:append:pn-tensorflow-lite = " ethosu"
+
+    # ── Kernel fragment selection ─────────────────────────────────────────
+    # All fragments are already listed in linux-imx_%.bbappend.
+    # They are picked up automatically — nothing extra needed here.
+
+    # ── Remove work dir after build (save disk on CI, slow for dev) ───────
+    # INHERIT += "rm_work"
