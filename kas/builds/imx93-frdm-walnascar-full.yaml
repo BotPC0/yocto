@@ -1,4 +1,7 @@
 # KAS full build configuration — FRDM-i.MX93 on Walnascar (Yocto 5.2)
+#
+# Build:
+#   ./scripts/kas-docker.sh build kas/builds/imx93-frdm-walnascar-full.yaml
 
 header:
   version: 14

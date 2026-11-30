@@ -1,0 +1,10 @@
+# Explicit opt-in only, after reviewing ST's GPU EULA:
+# sources/stm32mp257/meta-st-stm32mp/conf/eula/stm32mp25-disco
+# Usage: ./scripts/stm32mp257-kas.sh build --gpu
+header:
+  version: 14
+
+local_conf_header:
+  development: |
+    EXTRA_IMAGE_FEATURES = "debug-tweaks"
+    ACCEPT_EULA_stm32mp25-disco = "1"

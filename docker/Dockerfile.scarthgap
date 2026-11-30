@@ -1,0 +1,73 @@
+# Yocto Scarthgap (5.0) build environment
+# Base: Ubuntu 22.04 LTS (Jammy Jellyfish)
+#
+# Build:
+#   docker build -f docker/Dockerfile.scarthgap -t yocto-scarthgap-kas:4.8 .
+#
+# Usage with this repo wrapper:
+#   KAS_IMAGE=yocto-scarthgap-kas:4.8 ./scripts/kas-docker.sh build kas/builds/tria-sm2s-imx8mm-scarthgap-weston.yaml
+
+FROM ubuntu:22.04
+
+LABEL description="Yocto Scarthgap / KAS build environment for TRIA SM2S-i.MX8MM"
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV LANG=en_US.UTF-8
+ENV LC_ALL=en_US.UTF-8
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    chrpath \
+    cpio \
+    debianutils \
+    diffstat \
+    file \
+    gawk \
+    gcc \
+    g++ \
+    git \
+    git-lfs \
+    iputils-ping \
+    libegl1-mesa-dev \
+    libsdl2-dev \
+    locales \
+    lz4 \
+    make \
+    ninja-build \
+    python3 \
+    python3-git \
+    python3-jinja2 \
+    python3-jsonschema \
+    python3-pexpect \
+    python3-pip \
+    python3-subunit \
+    python3-yaml \
+    socat \
+    texinfo \
+    tmux \
+    unzip \
+    vim \
+    wget \
+    xz-utils \
+    zstd \
+    && locale-gen en_US.UTF-8 \
+    && update-locale LANG=en_US.UTF-8 \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip3 install --no-cache-dir --upgrade pip setuptools wheel \
+    && pip3 install --no-cache-dir kas==4.8.2
+
+RUN git config --system --add safe.directory '*'
+
+ARG BUILD_UID=1000
+ARG BUILD_GID=1000
+RUN groupadd -g ${BUILD_GID} builder 2>/dev/null || true \
+    && useradd -m -u ${BUILD_UID} -g ${BUILD_GID} -s /bin/bash builder 2>/dev/null || true
+
+USER builder
+
+WORKDIR /work
+
+ENTRYPOINT ["kas"]
+CMD ["--help"]

@@ -1,0 +1,93 @@
+# STM32MP257F-DK: OpenSTLinux v6.2.1 / Yocto 5.0.17 (Scarthgap).
+# Pins match ST's openstlinux-6.6-yocto-scarthgap-mpu-v26.06.10 manifest.
+#
+# Build through scripts/stm32mp257-kas.sh to isolate the build directory.
+# See stm32mp257/README.md for boot, flashing, networking and EULA options.
+header:
+  version: 14
+
+build_system: oe
+machine: stm32mp25-disco
+distro: openstlinux-weston
+target: st-image-weston
+
+repos:
+  openembedded-core:
+    url: https://github.com/openembedded/openembedded-core.git
+    path: sources/stm32mp257/openembedded-core
+    commit: 52380df998b3a8fe6a091f8547434a3231320a8e
+    layers:
+      meta:
+
+  # oe-init-build-env supports BitBake in a sibling directory.
+  bitbake:
+    url: https://github.com/openembedded/bitbake.git
+    path: sources/stm32mp257/bitbake
+    commit: b2404004135b669f8258c85c7b5aed4570a805c7
+    layers:
+      .: disabled
+
+  meta-openembedded:
+    url: https://github.com/openembedded/meta-openembedded.git
+    path: sources/stm32mp257/meta-openembedded
+    commit: 5124ac4a658899158f4a7a2ddf1d2ca931ec7d0e
+    layers:
+      meta-oe:
+      meta-python:
+      meta-gnome:
+      meta-multimedia:
+      meta-networking:
+      meta-webserver:
+
+  meta-st-stm32mp:
+    url: https://github.com/STMicroelectronics/meta-st-stm32mp.git
+    path: sources/stm32mp257/meta-st-stm32mp
+    commit: 49046b2a0ad4dc29117025c94838b9befff86f23
+
+  meta-st-openstlinux:
+    url: https://github.com/STMicroelectronics/meta-st-openstlinux.git
+    path: sources/stm32mp257/meta-st-openstlinux
+    commit: b0316f706bcf34e8449d43aba3c630030f2cc366
+
+  stm32mp257-demo:
+    path: layers/meta-stm32mp257-demo
+
+local_conf_header:
+  caches: |
+    # Paths are relative to the configured build/stm32mp257f-dk directory.
+    DL_DIR = "${TOPDIR}/../../downloads"
+    SSTATE_DIR = "${TOPDIR}/../../sstate-cache/stm32mp257-scarthgap"
+
+  resources: |
+    BB_NUMBER_THREADS = "2"
+    BB_NUMBER_PARSE_THREADS = "2"
+    PARALLEL_MAKE = "-j2"
+    BB_SERVER_TIMEOUT = "0"
+    BB_DISKMON_DIRS = "STOPTASKS,${TMPDIR},10G,100K STOPTASKS,${DL_DIR},5G,100K HALT,${TMPDIR},1G,1K"
+    INHERIT += "rm_work"
+
+  st_release: |
+    OPENSTLINUX_RELEASE = "6.2.1"
+    PACKAGE_CLASSES = "package_deb"
+    SDKMACHINE = "x86_64"
+    CONF_VERSION = "2"
+    PATCHRESOLVE = "noop"
+    USER_CLASSES = "buildstats"
+    GLIBC_GENERATE_LOCALES = "en_US.UTF-8"
+    # Preserve the vendor legacy DT too: ST's WIC uses its TF-A/FIP names.
+    # Keep the normal A35-TD DT; omit the separate M33 examples DT variant.
+    EXTERNAL_DEVICETREE_SDCARD:remove = "stm32mp257f-dk-ca35tdcid-ostl-m33-examples"
+    WKS_IMAGE_FSTYPES += "wic wic.bz2 wic.bmap"
+    WKS_FILE = "${OPTEE_WIC_FILE}"
+    # Etnaviv probing on MP25 can panic OP-TEE's GPU PLL setup. ST's licensed
+    # GPU stack uses galcore; the default image uses Weston/Pixman instead.
+    # Block the unused module early, including during initramfs startup.
+    UBOOT_EXTLINUX_KERNEL_ARGS:append:stm32mp25-disco = " module_blacklist=etnaviv"
+
+  development: |
+    # Lab image: serial/root SSH login has an empty password. Set a password
+    # or provision authorized_keys before using on an untrusted network.
+    EXTRA_IMAGE_FEATURES = "debug-tweaks"
+    # No ST GPU EULA is accepted by this configuration. Weston uses pixman.
+    # After reviewing the license, optionally add the GPU overlay.
+    ACCEPT_EULA_stm32mp25-disco = "0"

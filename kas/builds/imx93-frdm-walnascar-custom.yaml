@@ -1,4 +1,11 @@
 # KAS custom-image build configuration — staged on top of the validated baseline
+#
+# Goal:
+#   Reintroduce the custom image recipe and packagegroups while keeping the
+#   proven NXP FRDM machine and the validated 4/4 host parallelism settings.
+#
+# Build:
+#   ./scripts/kas-docker.sh build kas/builds/imx93-frdm-walnascar-custom.yaml
 
 header:
   version: 14
@@ -115,6 +122,7 @@ local_conf_header:
     ACCEPT_FSL_EULA = "1"
 
   build_performance: |
+    # Keep this conservative on the current 16 GB host.
     BB_NUMBER_THREADS ?= "4"
     PARALLEL_MAKE ?= "-j4"
     BB_FETCH_PREMIRRORONLY = "0"

@@ -2,9 +2,12 @@ SUMMARY = "Custom application packages for FRDM-i.MX93"
 DESCRIPTION = "Rust app, audio stack, Python utilities, CAN tools, USB utilities."
 LICENSE = "MIT"
 
-inherit packagegroup
-
+# This packagegroup pulls in runtime packages that may be dynamically renamed by
+# the package backend. Set this before inheriting packagegroup so it does not
+# become allarch.
 PACKAGE_ARCH = "${MACHINE_ARCH}"
+
+inherit packagegroup
 
 # ── Core applications ──────────────────────────────────────────────────────
 # zeroclaw: your custom Rust application (recipe in recipes-apps/zeroclaw/)
@@ -17,8 +20,8 @@ RDEPENDS:${PN}:append = " \
 # alsa-lib     : libasound.so — Rust cpal/rodio link against this at runtime
 # alsa-utils   : aplay, arecord, alsamixer — essential for testing the dongle
 # alsa-plugins : dmix/dsnoop plugins; needed for multi-app audio sharing
-# libsndfile   : WAV/FLAC decode; pulled by rodio/hound if used
-# opus         : Opus codec; useful for streaming audio to/from cloud API
+# libsndfile1  : WAV/FLAC decode; pulled by rodio/hound if used
+# libopus      : Opus codec; useful for streaming audio to/from cloud API
 # openssl      : libopenssl — HTTPS calls from ZeroClaw to speech/LLM APIs
 # libgcc       : runtime support lib (already present but explicit is safer)
 #
@@ -33,8 +36,8 @@ RDEPENDS:${PN}:append = " \
     alsa-lib \
     alsa-utils \
     alsa-plugins \
-    libsndfile \
-    opus \
+    libsndfile1 \
+    libopus \
 "
 
 # ── CAN bus tools ──────────────────────────────────────────────────────────

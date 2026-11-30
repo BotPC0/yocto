@@ -5,14 +5,23 @@
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
-# ── Do NOT set UBOOT_MACHINE here ────────────────────────────────────────
-# UBOOT_MACHINE / UBOOT_CONFIG must be set in the machine.conf, not here.
+# ── U-Boot machine selection ──────────────────────────────────────────────
+# UBOOT_MACHINE / UBOOT_CONFIG should normally be set in machine.conf.
 # Setting it in both places causes a conflict:
 #   machine.conf : UBOOT_CONFIG[emmc] = "imx93_frdm_emmc_defconfig,,u-boot-dtb.imx"
 #   bbappend     : UBOOT_MACHINE = "imx93_frdm_defconfig"   ← OVERRIDE (wrong)
 # The machine.conf value wins in practice, but the conflict produces a warning
 # during do_configure and can cause unexpected defconfig selection.
 # Result: UBOOT_CONFIG[emmc] from imx93frdm-custom.conf is authoritative.
+
+python __anonymous() {
+    if d.getVar("MACHINE") == "imx95-15x15-lpddr4x-frdm":
+        d.setVarFlag("UBOOT_CONFIG", "sd", "imx95_15x15_frdm_defconfig,sdcard")
+        d.setVar("UBOOT_MACHINE", "imx95_15x15_frdm_defconfig")
+        d.setVar("KCONFIG_CONFIG_ROOTDIR", "${B}/imx95_15x15_frdm_defconfig")
+        devicetree_basename = d.getVar("KERNEL_DEVICETREE_BASENAME") or "imx95-15x15-frdm"
+        d.setVar("UBOOT_DTB_NAME", "%s.dtb" % devicetree_basename)
+}
 
 # ── Custom patches ────────────────────────────────────────────────────────
 # Add out-of-tree U-Boot patches here:

@@ -3,6 +3,9 @@
 # Goal:
 #   Reproduce a close-to-vendor baseline first, before adding custom layers,
 #   custom machine overrides, and extra packagegroups.
+#
+# Build:
+#   ./scripts/kas-docker.sh build kas/builds/imx93-frdm-walnascar-baseline.yaml
 
 header:
   version: 14
@@ -114,6 +117,8 @@ local_conf_header:
     ACCEPT_FSL_EULA = "1"
 
   build_performance: |
+    # Keep this conservative on a 16 GB host to avoid desktop/editor OOM kills
+    # while large native recipes (Qt, GCC, Rust, GLib stack) are compiling.
     BB_NUMBER_THREADS ?= "4"
     PARALLEL_MAKE ?= "-j4"
     BB_FETCH_PREMIRRORONLY = "0"

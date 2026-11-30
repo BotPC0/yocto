@@ -3,12 +3,12 @@
 SUMMARY = "Multimedia packages for FRDM-i.MX93 — camera, Wayland, audio, eIQ NPU"
 LICENSE = "MIT"
 
-inherit packagegroup
-
 # This packagegroup pulls in runtime packages that may be dynamically renamed by
 # the package backend (for example `alsa-lib` -> `libasound2`). Keep it machine
 # specific instead of allarch to avoid `do_package_write_ipk` QA failures.
 PACKAGE_ARCH = "${MACHINE_ARCH}"
+
+inherit packagegroup
 
 # ── Wayland / Weston ─────────────────────────────────────────────────────
 RDEPENDS:${PN} = " \

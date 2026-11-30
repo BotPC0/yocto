@@ -1,21 +1,31 @@
-# KAS full build configuration — FRDM-i.MX93 on Walnascar (Yocto 5.2)
+# KAS multimedia build configuration - FRDM-i.MX95 on Walnascar (Yocto 5.2)
 #
-# This is a single self-contained KAS file to avoid include path issues with
-# kas-container. It merges:
-#   - kas/common/base.yaml
-#   - kas/common/nxp-layers.yaml
-#   - kas/machines/imx93-frdm-walnascar.yaml
-#   - kas/images/full.yaml
+# Goal:
+#   Start from the official NXP i.MX95 FRDM BSP and build the multimedia image
+#   used for camera/libcamera/ISP bring-up experiments.
+#
+# Board / BSP:
+#   MACHINE = imx95-15x15-lpddr4x-frdm
+#   Target  = imx-image-multimedia
+#   NXP BSP = LF_v6.12.49-2.2.0
 #
 # Build:
-#   kas-container build imx93-frdm-walnascar-full.yaml
+#   ./scripts/kas-docker.sh build kas/builds/imx95-frdm-walnascar-multimedia.yaml
+#
+# Notes:
+#   - This intentionally avoids local i.MX93 application layers for the first
+#     i.MX95 baseline validation. meta-custom-bsp is included only for a small
+#     FRDM-i.MX95 U-Boot metadata compatibility fix.
+#   - imx-image-multimedia includes packagegroup-imx-isp. On mx95-nxp-bsp that
+#     pulls libcamera, libcamera-gst, libcamera-pycamera, and neo-ipa-uguzzi.
+#   - imx-image-full can be added later after re-enabling/fixing meta-imx-ml.
 
 header:
   version: 14
 
-machine: imx93-11x11-lpddr4x-frdm
+machine: imx95-15x15-lpddr4x-frdm
 
-target: imx93-frdm-image
+target: imx-image-multimedia
 
 repos:
   poky:
@@ -113,37 +123,36 @@ repos:
     layers:
       .:
 
-  meta-custom-apps:
-    path: layers/meta-custom-apps
-    layers:
-      .:
-
 local_conf_header:
   shared_paths: |
     DL_DIR = "${TOPDIR}/../downloads"
     SSTATE_DIR = "${TOPDIR}/../sstate-cache"
     ACCEPT_FSL_EULA = "1"
+    LICENSE_FLAGS_ACCEPTED:append = " commercial"
 
   build_performance: |
-    BB_NUMBER_THREADS ?= "8"
-    PARALLEL_MAKE ?= "-j8"
+    BB_NUMBER_THREADS ?= "4"
+    PARALLEL_MAKE ?= "-j4"
     BB_FETCH_PREMIRRORONLY = "0"
 
   developer_convenience: |
     PACKAGE_CLASSES ?= "package_ipk"
     EXTRA_IMAGE_FEATURES ?= "allow-empty-password allow-root-login ssh-server-dropbear"
 
-  machine_settings: |
-    PREFERRED_VERSION_linux-imx = "6.12%"
-    PREFERRED_VERSION_u-boot-imx = "2025%"
+  vendor_baseline: |
     DISTRO = "fsl-imx-wayland"
     DISTRO_FEATURES:append = " use-nxp-bsp"
-    IMXBOOT_TARGETS = "flash_singleboot"
-    DOCKER:mx9-nxp-bsp = ""
+    DISTRO_FEATURES:remove = "xen"
+    MACHINE_FEATURES:remove = "xen jailhouse"
+    PREFERRED_VERSION_linux-imx = "6.12%"
+    PREFERRED_VERSION_u-boot-imx = "2025%"
 
-  full_image: |
-    DISTRO_FEATURES:append = " wayland opengl pam"
-    EXTRA_IMAGE_FEATURES = "allow-empty-password allow-root-login ssh-server-dropbear tools-debug"
-    MACHINE_FEATURES:append = " wifi bluetooth alsa usbhost usbgadget"
-    ACCEPT_FSL_EULA = "1"
-    LICENSE_FLAGS_ACCEPTED:append = " commercial"
+    # NXP enables Docker by default for mx9 images, but this baseline does not
+    # include meta-virtualization. Keep the first i.MX95 build focused on the BSP.
+    DOCKER = ""
+    DOCKER:mx9-nxp-bsp = ""
+    IMAGE_INSTALL:remove = "docker"
+
+    # packagegroup-fsl-tools-audio pulls nxp-afe-voiceaec, which depends on
+    # tensorflow-lite from the disabled meta-imx-ml layer. Keep this first
+    CORE_IMAGE_EXTRA_INSTALL:remove = "packagegroup-fsl-tools-audio"

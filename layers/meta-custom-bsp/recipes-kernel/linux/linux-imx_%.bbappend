@@ -19,7 +19,7 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 #   emmc     — eMMC/SD tuning, UHS, HS400
 #   can      — FLEXCAN CAN/CAN-FD (CAN1+CAN2 on i.MX93)
 #   usb      — ChipIdea OTG, FUSB302 Type-C, gadget, host class drivers
-SRC_URI:append = " \
+IMX93_FRDM_KERNEL_FRAGMENTS = " \
     file://imx93-frdm-debug.cfg \
     file://imx93-frdm-wifi.cfg \
     file://imx93-frdm-camera.cfg \
@@ -28,6 +28,11 @@ SRC_URI:append = " \
     file://imx93-frdm-can.cfg \
     file://imx93-frdm-usb.cfg \
 "
+
+python __anonymous() {
+    if d.getVar("MACHINE") in ("imx93-11x11-lpddr4x-frdm", "imx93frdm-custom"):
+        d.appendVar("SRC_URI", d.getVar("IMX93_FRDM_KERNEL_FRAGMENTS"))
+}
 
 # ── Custom patches ────────────────────────────────────────────────────────
 # Add out-of-tree patches here:

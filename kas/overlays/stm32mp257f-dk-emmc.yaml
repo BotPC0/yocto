@@ -1,0 +1,20 @@
+# Onboard 8-GB eMMC boot/programming for STM32MP257F-DK.
+# Uses the same board DTs and ST's generated eMMC FlashLayout TSV.
+# Select with scripts/stm32mp257-kas.sh build --emmc.
+header:
+  version: 14
+
+local_conf_header:
+  emmc_storage: |
+    # Keep BitBake's task limit conservative while compiling the kernel faster.
+    PARALLEL_MAKE:pn-linux-stm32mp = "-j8"
+    # Machine overrides also win over the vendor machine's later += "sdcard".
+    BOOTDEVICE_LABELS:stm32mp25-disco = "emmc"
+    STM32MP_DT_FILES_EMMC:stm32mp25-disco = "stm32mp257f-dk"
+    EXTERNAL_DEVICETREE_EMMC:stm32mp25-disco = "stm32mp257f-dk-ca35tdcid-ostl"
+    STM32MP_DT_FILES_SDCARD:stm32mp25-disco = ""
+    EXTERNAL_DEVICETREE_SDCARD:stm32mp25-disco = ""
+    # The base WIC describes an SD card; eMMC needs separate boot areas plus
+    # ST's eMMC user-area partition images and FlashLayout TSV.
+    WKS_IMAGE_FSTYPES:stm32mp25-disco = ""
+    WKS_FILE:stm32mp25-disco = ""

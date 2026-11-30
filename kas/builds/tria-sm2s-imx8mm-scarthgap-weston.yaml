@@ -1,0 +1,235 @@
+# KAS translation of the TRIA/MSC-LDK SM2S-i.MX8MM Scarthgap build.
+#
+# Source of truth:
+#   - MSC-LDK setup.py --bsp=0103801
+#   - downloaded Mini image /etc/version_layer
+#   - sources/tria/msc-ldk/build/0103801/conf/bblayers.conf
+#
+# This file is intentionally conservative: it reuses the MSC-LDK layer checkouts
+# under sources/tria/msc-ldk/sources and pins them to the same commits as the
+# downloaded msc-image-weston-sm2s-imx8mm image.
+#
+# Baseline vendor command remains:
+#   cd sources/tria/msc-ldk/build/0103801 && make msc-image-weston
+#
+# KAS experiment:
+#   export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -i $PWD/downloads/other/ssh-key/your_Key_rsa -p 9418"
+#   ./scripts/kas-docker.sh build kas/builds/tria-sm2s-imx8mm-scarthgap-weston.yaml
+
+header:
+  version: 14
+
+machine: sm2s-imx8mm
+distro: fsl-imx-wayland
+target: msc-image-weston
+
+repos:
+  yocto:
+    url: ssh://gitolite@msc-git02.msc-ge.com:9418/thirdparty/yocto
+    path: sources/tria/msc-ldk/sources/yocto.git
+    branch: scarthgap-6.6.23-2.0.0-msc
+    commit: 59c3a90cf4beb01a42a9dada7f1e322f2188f2f5
+    layers:
+      meta-yocto-bsp:
+      meta:
+      meta-poky:
+
+  tria-bsp:
+    url: ssh://gitolite@msc-git02.msc-ge.com:9418/msc_0103801/msc-ldk-bsp-recipes
+    path: sources/tria/msc-ldk/sources/0103801/msc-ldk-bsp-recipes.git
+    branch: master
+    commit: 99e17e03083733036efe72192e22baff0b636d9c
+    layers:
+      meta:
+
+  meta-openembedded:
+    url: ssh://gitolite@msc-git02.msc-ge.com:9418/thirdparty/meta-openembedded
+    path: sources/tria/msc-ldk/sources/meta-openembedded.git
+    branch: scarthgap
+    commit: 4a7bb77f7ebe0ac8be5bab5103d8bd993e17e18d
+    layers:
+      meta-oe:
+      meta-networking:
+      meta-python:
+      meta-filesystems:
+      meta-multimedia:
+      meta-gnome:
+
+  meta-qt5:
+    url: ssh://gitolite@msc-git02.msc-ge.com:9418/thirdparty/meta-qt5
+    path: sources/tria/msc-ldk/sources/meta-qt5.git
+    branch: scarthgap
+    commit: eb828418264a49b8d00035cb3d7b12fcea3be801
+    layers:
+      .:
+
+  meta-secure-core-windriver:
+    url: ssh://gitolite@msc-git02.msc-ge.com:9418/thirdparty/meta-secure-core-windriver
+    path: sources/tria/msc-ldk/sources/meta-secure-core-windriver.git
+    branch: scarthgap
+    commit: adbc1d929c4470c260464215b80f3968ea6d4564
+    layers:
+      meta-secure-core-common:
+      meta-integrity:
+      meta-signing-key:
+      meta-tpm2:
+
+  meta-msc-ldk-distro:
+    url: ssh://gitolite@msc-git02.msc-ge.com:9418/msc_ol99/meta-msc-ldk-distro
+    path: sources/tria/msc-ldk/sources/meta-msc-ldk-distro.git
+    branch: master
+    commit: 68801c2b1345b7946c4c607a41d10d76ac40424c
+    layers:
+      .:
+
+  meta-msc-ldk-core-recipes:
+    url: ssh://gitolite@msc-git02.msc-ge.com:9418/msc_ol99/meta-msc-ldk-core-recipes
+    path: sources/tria/msc-ldk/sources/meta-msc-ldk-core-recipes.git
+    commit: 7c6c3c2db957cc9e4ab77521e0e44547302e52d2
+    layers:
+      .:
+
+  meta-msc-ldk-core:
+    url: ssh://gitolite@msc-git02.msc-ge.com:9418/msc_ol99/meta-msc-ldk-core
+    path: sources/tria/msc-ldk/sources/meta-msc-ldk-core.git
+    branch: master
+    commit: d141a048ec6cc49304f6362b12d9c2311bc86105
+    layers:
+      .:
+
+  meta-msc-ldk-mscio:
+    url: ssh://gitolite@msc-git02.msc-ge.com:9418/msc_ol99/meta-msc-ldk-mscio
+    path: sources/tria/msc-ldk/sources/meta-msc-ldk-mscio.git
+    branch: master
+    commit: ae07213e575f9d04d0b151cb0a92cda1db52ffdd
+    layers:
+      .:
+
+  meta-freescale:
+    url: ssh://gitolite@msc-git02.msc-ge.com:9418/thirdparty/meta-freescale
+    path: sources/tria/msc-ldk/sources/meta-freescale.git
+    branch: scarthgap-6.6.23-2.0.0
+    commit: c4ef717d621ce0b1f3ff077eb91cb2cc44e02329
+    layers:
+      .:
+
+  meta-freescale-distro:
+    url: ssh://gitolite@msc-git02.msc-ge.com:9418/thirdparty/meta-freescale-distro
+    path: sources/tria/msc-ldk/sources/meta-freescale-distro.git
+    branch: scarthgap-6.6.23-2.0.0
+    commit: b9d6a5d9931922558046d230c1f5f4ef6ee72345
+    layers:
+      .:
+
+  meta-imx:
+    url: ssh://gitolite@msc-git02.msc-ge.com:9418/thirdparty/meta-imx
+    path: sources/tria/msc-ldk/sources/meta-imx.git
+    branch: scarthgap-6.6.23-2.0.0
+    commit: e06f8574e9abb3b98a60d5a8129d1ec4f79b4ca0
+    layers:
+      meta-imx-bsp:
+      meta-imx-sdk:
+      meta-imx-ml:
+
+  meta-msc-arm-extensions:
+    url: ssh://gitolite@msc-git02.msc-ge.com:9418/msc_ol99/meta-msc-arm-extensions
+    path: sources/tria/msc-ldk/sources/meta-msc-arm-extensions.git
+    commit: 592e1ae46314ad1c0569486c8de38c88e1aa2497
+    layers:
+      .:
+
+  meta-msc-ldk-marvell:
+    url: ssh://gitolite@msc-git02.msc-ge.com:9418/msc_ol99/meta-msc-ldk-marvell
+    path: sources/tria/msc-ldk/sources/meta-msc-ldk-marvell.git
+    branch: scarthgap
+    commit: 6fc8162ddae7558c13e2dba8ce3e7b3c21e1cfe0
+    layers:
+      .:
+
+  meta-arm:
+    url: ssh://gitolite@msc-git02.msc-ge.com:9418/thirdparty/meta-arm
+    path: sources/tria/msc-ldk/sources/meta-arm.git
+    branch: scarthgap-6.6.23-2.0.0
+    commit: 58268ddccbe2780de28513273e15193ee949987b
+    layers:
+      meta-arm:
+      meta-arm-toolchain:
+
+  tria-kas-fixes:
+    path: layers/meta-tria-kas-fixes
+    layers:
+      .:
+
+local_conf_header:
+  shared_paths: |
+    DL_DIR = "${TOPDIR}/../../downloads"
+    SSTATE_DIR = "${TOPDIR}/../../sstate-cache/scarthgap/bsp/0103801-kas-ubuntu22"
+    ACCEPT_FSL_EULA = "1"
+
+  build_performance: |
+    BB_NUMBER_THREADS ?= "2"
+    PARALLEL_MAKE ?= "-j2"
+    BB_FETCH_PREMIRRORONLY = "0"
+    BB_SERVER_TIMEOUT = "300"
+
+  tria_vendor_settings: |
+    PACKAGE_CLASSES = "package_rpm"
+    EXTRA_IMAGE_FEATURES ?= "debug-tweaks ssh-server-dropbear"
+    IMAGE_INSTALL:append = " tria-network-config tria-video-autoplay"
+    TRIA_VIDEO_FILE = "${TOPDIR}/../../downloads/other/imx-test/startup-imx8mm-baseline.mp4"
+    # KAS emits BBLAYERS in a different order than MSC-LDK setup.py, which makes
+    # meta-msc-ldk-core's linux-yocto compatibility appends resolve their local
+    # linux-yocto.inc before OE-Core's full include. This image uses linux-imx,
+    # so mask the non-target linux-yocto metadata instead of editing vendor layers.
+    BBMASK = ".*/(meta-msc-ldk-core.git|yocto.git/meta)/recipes-kernel/linux/linux-yocto.*"
+    BB_DANGLINGAPPENDS_WARNONLY = "1"
+    # Keep OE-Core includes ahead of vendor compatibility includes. KAS orders
+    # layers differently from setup.py, and recipes such as u-boot-imx use
+    # qualified requires like recipes-bsp/u-boot/u-boot.inc.
+    BBPATH:prepend = "${TOPDIR}/../../sources/tria/msc-ldk/sources/yocto.git/meta:"
+    PROVIDES:append:pn-u-boot-imx = " virtual/bootloader"
+    # The BSP sample local.conf contains obsolete image-mklibs/image-prelink
+    # entries behind ?=. In MSC-LDK, Poky's default buildstats setting wins;
+    # in KAS this block is the first USER_CLASSES assignment, so keep only the
+    # Scarthgap-supported default.
+    USER_CLASSES ?= "buildstats"
+    PATCHRESOLVE = "noop"
+    PACKAGECONFIG:append:pn-qemu-native = " sdl"
+    PACKAGECONFIG:append:pn-nativesdk-qemu = " sdl"
+    CONF_VERSION = "2"
+
+    BSPDIR := "${TOPDIR}/../../sources/tria/msc-ldk"
+
+    DISTRO_FEATURES:remove = "directfb x11 "
+    DISTRO_FEATURES:append = " wayland vulkan pam systemd "
+    VIRTUAL-RUNTIME:init_manager = "systemd"
+    I_SWEAR_TO_MIGRATE_TO_PYTHON3 = "yes"
+
+  tria_mirrors: |
+    MIRRORS:append = "\
+        https?$://.*/.* sftp://msc-ldk-mirror@ftp4.ebv.com/downloads/scarthgap/ \n \
+        git://.*/.* sftp://msc-ldk-mirror@ftp4.ebv.com/downloads/scarthgap \n \
+        ftp://.*/.* sftp://msc-ldk-mirror@ftp4.ebv.com/downloads/scarthgap/ \n \
+    "
+
+    MIRRORS:append = "\
+        https?$://.*/.* sftp://msc-ldk-mirror@ftp4.ebv.com/downloads/ \n \
+        git://.*/.* sftp://msc-ldk-mirror@ftp4.ebv.com/downloads/ \n \
+        ftp://.*/.* sftp://msc-ldk-mirror@ftp4.ebv.com/downloads/ \n \
+    "
+
+    MIRRORS:append = " \
+        git://source.codeaurora.org/imx/ git://github.com/nxp-imx/;protocol=https \n \
+        https://source.codeaurora.org/imx/ https://github.com/nxp-imx/ \n \
+        http://source.codeaurora.org/imx/ http://github.com/nxp-imx/ \n \
+        gitsm://source.codeaurora.org/imx/ gitsm://github.com/nxp-imx/;protocol=https \n \
+    "
+
+  tria_buildhistory: |
+    INHERIT += "buildhistory"
+    BUILDHISTORY_COMMIT = "0"
+    BUILDHISTORY_FEATURES = "image"
+    NOISO = "1"
+    SYSLINUX_TIMEOUT = "50"
+    PREFERRED_PROVIDER_jpeg = "libjpeg-turbo"
+    PREFERRED_PROVIDER_jpeg-native = "libjpeg-turbo-native"

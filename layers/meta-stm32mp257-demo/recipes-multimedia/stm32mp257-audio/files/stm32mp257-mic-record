@@ -1,0 +1,48 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Record the stock DK microphone inputs. The two-channel aggregate captures
+# concurrently but does not guarantee sample-aligned microphone startup.
+set -eu
+
+usage() {
+    printf 'Usage: %s {left|right|both} OUTPUT.wav [SECONDS]\n' "${0##*/}"
+    printf '%s\n' 'Records 48 kHz, signed 16-bit little-endian WAV; SECONDS defaults to 5.'
+    printf '%s\n' 'SECONDS: decimal integer 1..2147483647, without leading zeros.'
+}
+
+if [ "$#" -eq 1 ]; then
+    case "$1" in
+        -h|--help) usage; exit 0 ;;
+    esac
+fi
+
+if [ "$#" -ne 2 ] && [ "$#" -ne 3 ]; then
+    usage >&2
+    exit 2
+fi
+
+case "$1" in
+    left) pcm=stm32mp257_mic_left; channels=1 ;;
+    right) pcm=stm32mp257_mic_right; channels=1 ;;
+    both) pcm=stm32mp257_mics; channels=2 ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+output=$2
+case "$output" in
+    ''|-) printf '%s\n' 'OUTPUT.wav must name a file.' >&2; exit 2 ;;
+esac
+
+seconds=${3-5}
+case "$seconds" in
+    ''|0*|*[!0-9]*)
+        printf '%s\n' 'SECONDS must be a decimal integer 1..2147483647, without leading zeros.' >&2
+        exit 2
+        ;;
+esac
+if ! [ "$seconds" -le 2147483647 ] 2>/dev/null; then
+    printf '%s\n' 'SECONDS must be a decimal integer 1..2147483647, without leading zeros.' >&2
+    exit 2
+fi
+
+exec arecord -D "$pcm" -t wav -r 48000 -f S16_LE -c "$channels" -d "$seconds" -- "$output"
